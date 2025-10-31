@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mecânica Básica Simples | Instrutor Portátil</title>
+    <!-- Carrega Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc; /* Fundo suave */
+        }
+        .card-system {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .card-system:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+        }
+        /* Estilos específicos para a barra de pesquisa */
+        #search-input {
+            border: 2px solid #3b82f6; /* Borda azul primária */
+            transition: border-color 0.3s;
+        }
+        #search-input:focus {
+            border-color: #f59e0b; /* Borda laranja ao focar */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+        }
+        .modal-details-content ul {
+            list-style-type: disc;
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .modal-details-content strong {
+            display: block;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            color: #1e40af; /* Azul forte */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header Principal -->
+    <header class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-2">
+            🚗 Mecânica Fácil para o Dia a Dia
+        </h1>
+        <p class="text-lg text-gray-600">
+            Conheça os principais sistemas do seu veículo: componentes, defeitos e soluções.
+        </p>
+    </header>
+
+    <!-- Barra de Busca -->
+    <div class="mb-8 max-w-2xl mx-auto">
+        <input type="text" id="search-input" placeholder="🔍 Digite um sistema, componente ou defeito para buscar..."
+               class="w-full p-3 rounded-xl shadow-lg focus:ring-4 focus:ring-blue-300 outline-none text-gray-700">
+    </div>
+
+    <!-- Container dos Cards de Sistemas -->
+    <div id="systems-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <!-- Os cards serão injetados aqui pelo JavaScript -->
+    </div>
+
+    <!-- Modal de Detalhes (Inicialmente Escondido) -->
+    <div id="details-modal" class="fixed inset-0 hidden modal-overlay flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-lg transform transition-all scale-100 overflow-y-auto max-h-screen" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h2 id="modal-title" class="text-2xl font-bold text-gray-900"></h2>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-red-500 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p id="modal-summary" class="text-lg font-semibold text-blue-600 mb-4"></p>
+            <div id="modal-details" class="text-gray-700 leading-relaxed modal-details-content"></div>
+            <div class="mt-6 pt-4 border-t text-sm text-gray-500">
+                <p>Informação essencial para quem está tirando a primeira habilitação.</p>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Dados dos Sistemas (Expandidos com Componentes, Defeitos e Soluções)
+        const systems = [
+            {
+                id: 'motor',
+                name: '1. Motor (Fonte de Força)',
+                icon: '⚙️',
+                summary: 'Gera a energia necessária para o movimento do veículo.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Bloco e Cabeçote: Estrutura principal.</li>
+                        <li>Pistões e Virabrequim: Transformam a explosão em movimento.</li>
+                        <li>Óleo e Cárter: Lubrificação das peças.</li>
+                        <li>Velas de Ignição: Geram a faísca para a queima (em motores a gasolina/álcool).</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Luz de Óleo acesa: Baixa pressão ou pouco óleo.</li>
+                        <li>Fumaça excessiva (azulada ou preta): Queima irregular ou óleo sendo queimado.</li>
+                        <li>Superaquecimento: Problemas no sistema de arrefecimento.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Verificar o nível de óleo semanalmente.</li>
+                        <li>Se a luz de óleo acender, pare o motor imediatamente e chame o socorro.</li>
+                    </ul>
+                `,
+                color: 'bg-red-600'
+            },
+            {
+                id: 'alimentacao',
+                name: '2. Sistema de Alimentação',
+                icon: '⛽',
+                summary: 'Armazena e envia a mistura ar/combustível correta ao motor.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Tanque de Combustível: Armazenamento.</li>
+                        <li>Bomba de Combustível: Leva o combustível ao motor.</li>
+                        <li>Injeção Eletrônica ou Carburador: Faz a mistura ar/combustível.</li>
+                        <li>Filtros (Ar e Combustível): Limpam a mistura antes da queima.</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Perda de Potência e Aumento de Consumo: Filtros sujos ou bicos injetores entupidos.</li>
+                        <li>Dificuldade de Partida: Falha na bomba ou velas.</li>
+                        <li>Cheiro forte de combustível: Vazamento no tanque ou mangueiras.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Manter a manutenção dos filtros em dia.</li>
+                        <li>Utilizar combustível de qualidade.</li>
+                    </ul>
+                `,
+                color: 'bg-orange-500' 
+            },
+            {
+                id: 'arrefecimento',
+                name: '3. Sistema de Arrefecimento',
+                icon: '❄️',
+                summary: 'Controla e mantém a temperatura ideal de trabalho do motor.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Radiador: Resfria o líquido.</li>
+                        <li>Aditivo e Água Desmineralizada: O líquido de resfriamento.</li>
+                        <li>Bomba d’Água: Faz o líquido circular.</li>
+                        <li>Válvula Termostática: Regula a passagem do líquido.</li>
+                        <li>Reservatório: Onde se verifica o nível.</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Superaquecimento (ponteiro no vermelho): Falta de água ou vazamento.</li>
+                        <li>Mangueiras estouradas ou ressecadas.</li>
+                        <li>Ventoinha (eletro-ventilador) não aciona.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Verificar o nível do líquido no reservatório (com o motor frio).</li>
+                        <li>Se superaquecer, pare Imediatamente, espere esfriar e chame ajuda. NUNCA abra a tampa do radiador quente!</li>
+                    </ul>
+                `,
+                color: 'bg-cyan-600'
+            },
+            {
+                id: 'transmissao',
+                name: '4. Sistema de Transmissão',
+                icon: '🛞',
+                summary: 'Transfere a força do motor para as rodas (via embreagem e câmbio).',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Embreagem (pedal, disco e platô): Engata e desengata o motor.</li>
+                        <li>Caixa de Marchas (Câmbio): Multiplica ou reduz a força.</li>
+                        <li>Semieixos e Juntas Homocinéticas: Levam a força final para as rodas.</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Embreagem "patinando": O motor acelera, mas o carro não ganha velocidade (desgaste do disco).</li>
+                        <li>Dificuldade para engatar marchas: Problema no câmbio ou no acionamento da embreagem.</li>
+                        <li>Ruídos ao trocar de marcha: Falha na sincronização ou baixo nível de óleo de câmbio.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Em carros manuais, evite segurar o carro na subida usando apenas a embreagem.</li>
+                        <li>Ao trocar de marcha, pressione o pedal da embreagem até o fundo.</li>
+                    </ul>
+                `,
+                color: 'bg-purple-600'
+            },
+            {
+                id: 'eletrico',
+                name: '5. Sistema Elétrico',
+                icon: '⚡',
+                summary: 'Fornece energia para ignição, luzes e acessórios (rádio, vidros, etc.).',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Bateria: Armazena energia.</li>
+                        <li>Alternador: Gera e recarrega a energia com o motor ligado.</li>
+                        <li>Fusíveis: Proteção contra sobrecarga.</li>
+                        <li>Fiação e Faróis/Lanternas: Distribuição e consumo de energia.</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Luz da Bateria acesa no painel: Alternador não está carregando.</li>
+                        <li>Carro não liga ("motor de arranque fraco"): Bateria descarregada.</li>
+                        <li>Luzes (faróis, setas, freios) não acendem: Fusível queimado ou lâmpada gasta.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Verificar se os faróis e lanternas estão funcionando antes de dirigir à noite.</li>
+                        <li>Se o carro não ligar, pode ser necessário fazer uma "chupeta" (com cuidado e cabos adequados).</li>
+                    </ul>
+                `,
+                color: 'bg-yellow-600'
+            },
+            {
+                id: 'pneus',
+                name: '6. Pneus e Rodas',
+                icon: '⚫',
+                summary: 'Único ponto de contato do veículo com o chão. Garantem a aderência.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Pneus: Borracha com sulcos (banda de rodagem).</li>
+                        <li>Rodas: Suporte metálico (aço ou liga leve).</li>
+                        <li>Válvula (bico): Por onde o ar é injetado.</li>
+                        <li>Estepe: Pneu de reserva (uso temporário, geralmente).</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Pneu "careca": Sulcos abaixo da profundidade mínima (TWI).</li>
+                        <li>Desgaste irregular (mais de um lado): Problemas de alinhamento ou calibragem errada.</li>
+                        <li>Pneu murcho ou furado: Perda de pressão, risco de estouro.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Calibrar os pneus (incluindo o estepe) semanalmente ou a cada 15 dias.</li>
+                        <li>Verificar se há cortes ou bolhas na lateral do pneu (risco grave!).</li>
+                    </ul>
+                `,
+                color: 'bg-indigo-600'
+            },
+            {
+                id: 'suspensao',
+                name: '7. Sistema de Suspensão',
+                icon: '⬆️',
+                summary: 'Absorve impactos do solo e garante a estabilidade do veículo.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Amortecedores: Controlam o movimento das molas e o balanço.</li>
+                        <li>Molas: Suportam o peso do veículo e absorvem choques.</li>
+                        <li>Bandejas e Pivôs: Articulações que ligam o conjunto à estrutura.</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Pancadas secas ou ruídos em buracos: Amortecedores ou buchas danificadas.</li>
+                        <li>Instabilidade em curvas: Suspensão não segura o carro.</li>
+                        <li>Carro "quicando" após passar por um desnível: Amortecedores ineficientes.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Evitar passar em buracos ou lombadas em alta velocidade.</li>
+                        <li>Fazer inspeção visual (amortecedores vazando óleo ou molas quebradas).</li>
+                    </ul>
+                `,
+                color: 'bg-green-600'
+            },
+            {
+                id: 'direcao',
+                name: '8. Sistema de Direção',
+                icon: '🧭',
+                summary: 'Permite ao condutor guiar o veículo e mudar sua trajetória.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Volante.</li>
+                        <li>Caixa de Direção (Mecânica, Hidráulica ou Elétrica).</li>
+                        <li>Barra de Direção e Terminais: Ligam a caixa às rodas.</li>
+                        <li>Fluido de Direção Hidráulica (se for o caso).</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Volante "puxando" para um lado: Desalinhamento da direção.</li>
+                        <li>Folga excessiva no volante: Desgaste na caixa de direção.</li>
+                        <li>Ruído ou dificuldade para girar o volante (direção hidráulica): Nível baixo do fluido.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Realizar alinhamento e balanceamento periodicamente ou após impactos fortes.</li>
+                        <li>Checar o nível do fluido de direção (em carros com direção hidráulica).</li>
+                    </ul>
+                `,
+                color: 'bg-teal-600' 
+            },
+            {
+                id: 'freios',
+                name: '9. Sistema de Freios',
+                icon: '🛑',
+                summary: 'Responsável pela redução de velocidade e parada total do veículo.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Pedal de Freio.</li>
+                        <li>Fluido de Freio: Transmite a força do pedal.</li>
+                        <li>Pastilhas e Discos (freio dianteiro, geralmente).</li>
+                        <li>Lonas e Tambores (freio traseiro, geralmente).</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Ruído (rangido) ao frear: Pastilhas desgastadas.</li>
+                        <li>Pedal "baixo" ou mole: Vazamento de fluido ou ar no sistema.</li>
+                        <li>Carro "puxando" durante a frenagem: Desgaste desigual ou problemas de regulagem.</li>
+                        <li>Luz de freio de mão acesa (com ele solto): Pode ser baixo nível de fluido!</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Verificar o nível do fluido (e nunca completar, pois pode indicar desgaste!). Levar para manutenção.</li>
+                        <li>Substituir pastilhas e lonas no prazo.</li>
+                    </ul>
+                `,
+                color: 'bg-blue-600'
+            },
+            {
+                id: 'escape',
+                name: '10. Sistema de Escape',
+                icon: '💨',
+                summary: 'Elimina os gases resultantes da queima do combustível e reduz o ruído.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Tubos de Escape: Conduzem os gases.</li>
+                        <li>Catalisador: Filtra os gases poluentes (item obrigatório).</li>
+                        <li>Silencioso (Muffler): Reduz o ruído.</li>
+                        <li>Sonda Lambda: Mede a quantidade de oxigênio para a injeção.</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Barulho excessivo: Silencioso furado ou danificado.</li>
+                        <li>Cheiro de gás carbônico (gás de escape) na cabine: Vazamento próximo ao motor.</li>
+                        <li>Aumento de consumo: Catalisador entupido ou sonda lambda suja.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>O CTB proíbe a circulação com ruído excessivo. Levar para reparo imediato.</li>
+                        <li>Nunca retire ou modifique o catalisador. É infração grave e polui o meio ambiente.</li>
+                    </ul>
+                `,
+                color: 'bg-gray-600' 
+            },
+            {
+                id: 'estrutura',
+                name: '11. Estrutura (Carroceria e Chassi)',
+                icon: '🏗️',
+                summary: 'É a base do veículo, garantindo a sustentação e a segurança dos ocupantes.',
+                details: `
+                    <strong>Componentes Principais:</strong>
+                    <ul>
+                        <li>Chassi (Em veículos de carga) ou Monobloco (em carros de passeio): A estrutura principal.</li>
+                        <li>Carroceria: A "casca" externa (lataria, portas, teto).</li>
+                        <li>Cintos de Segurança.</li>
+                        <li>Airbags (em veículos modernos).</li>
+                    </ul>
+                    <strong>Defeitos Comuns:</strong>
+                    <ul>
+                        <li>Corrosão/Ferrugem: Danos na carroceria que enfraquecem a estrutura.</li>
+                        <li>Portas e capôs desalinhados: Pode indicar que a estrutura sofreu um impacto.</li>
+                        <li>Dificuldade para fechar o cinto de segurança.</li>
+                    </ul>
+                    <strong>Solução Rápida para o Condutor:</strong>
+                    <ul>
+                        <li>Manter a lataria limpa e protegida (cera).</li>
+                        <li>Em caso de acidente, verificar se a estrutura não foi comprometida antes de reutilizar o veículo.</li>
+                        <li>Garantir o bom estado e uso correto dos cintos de segurança (obrigatório pelo CTB).</li>
+                    </ul>
+                `,
+                color: 'bg-rose-600' 
+            }
+        ];
+
+        const container = document.getElementById('systems-container');
+        const searchInput = document.getElementById('search-input');
+        const modal = document.getElementById('details-modal');
+
+        // Função para criar o HTML de um cartão de sistema
+        function createSystemCard(system) {
+            const card = document.createElement('div');
+            card.className = `card-system p-6 rounded-xl shadow-lg ${system.color} text-white transform hover:scale-105`;
+            card.innerHTML = `
+                <div class="text-5xl mb-3">${system.icon}</div>
+                <h3 class="text-xl font-bold mb-2">${system.name}</h3>
+                <p class="text-sm opacity-90">${system.summary}</p>
+            `;
+            // Adiciona o evento de clique para abrir o modal
+            card.addEventListener('click', () => showDetails(system));
+            return card;
+        }
+
+        // Função principal para renderizar os sistemas (com ou sem filtro)
+        function renderSystems(filter = '') {
+            container.innerHTML = '';
+            const normalizedFilter = filter.toLowerCase().trim();
+
+            const filteredSystems = systems.filter(system =>
+                system.name.toLowerCase().includes(normalizedFilter) ||
+                system.summary.toLowerCase().includes(normalizedFilter) ||
+                system.details.toLowerCase().includes(normalizedFilter)
+            );
+
+            if (filteredSystems.length === 0) {
+                container.innerHTML = `
+                    <p class="col-span-full text-center text-xl text-gray-500 p-8">
+                        😕 Nenhum sistema encontrado para "${filter}". Tente outra palavra!
+                    </p>
+                `;
+            } else {
+                filteredSystems.forEach(system => {
+                    container.appendChild(createSystemCard(system));
+                });
+            }
+        }
+
+        // Função para mostrar os detalhes no modal
+        function showDetails(system) {
+            document.getElementById('modal-title').textContent = system.name;
+            document.getElementById('modal-summary').textContent = system.summary;
+            // Usa innerHTML para processar as tags de lista adicionadas ao 'details'
+            document.getElementById('modal-details').innerHTML = system.details; 
+            modal.classList.remove('hidden');
+        }
+
+        // Função para fechar o modal
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            renderSystems(e.target.value);
+        });
+
+        modal.addEventListener('click', closeModal); // Fecha o modal ao clicar no overlay
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // Inicialização: Renderiza todos os sistemas ao carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSystems();
+        });
+    </script>
+</body>
+</html>
